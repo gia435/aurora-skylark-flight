@@ -732,8 +732,12 @@ function drawPlane(t){
   }
   const s=clamp(Math.min(W,H)/925,0.46,0.95);
   const cx=W/2-Math.sin(G.roll)*26*s+(G.mode==="title"?W*0.17:G.mode==="end"?W*0.10:0);
-  const cy=H*0.615-G.pitch*64*s+Math.sin(t*2.1)*2.2*s;
-  ctx.save();ctx.translate(cx,cy);ctx.rotate(G.roll*0.82);ctx.scale(s,s);
+  const cy=H*0.60-G.pitch*64*s+Math.sin(t*2.1)*2.2*s;
+  // chase view from behind: strong vertical foreshortening so the nose points
+  // away toward the horizon and the tail sits nearest the camera; climbing
+  // shows a touch more fuselage, descending a touch less
+  const fy=clamp(0.4+G.pitch*0.2,0.34,0.52);
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(G.roll*0.82);ctx.scale(s,s*fy);
   ctx.lineJoin="round";
   const ink="#22304f";
   // main wing (behind fuselage), coral tips
@@ -837,10 +841,11 @@ function drawPlane(t){
     ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();ctx.shadowBlur=0;};
   light(-214,34,"#ff4b3e",5);light(214,34,"#3ee08a",5);
   if(blink)light(0,136,"#ffffff",4.5);
-  // registration on the wing
+  // registration on the wing (counter-scaled so it stays readable)
   ctx.fillStyle="rgba(34,48,79,0.8)";
   ctx.font="700 17px system-ui,sans-serif";ctx.textAlign="center";
-  ctx.fillText("SKYLARK",-128,34);
+  ctx.save();ctx.translate(-128,34);ctx.scale(1,1/fy);
+  ctx.fillText("SKYLARK",0,6);ctx.restore();
   ctx.restore();
 }
 
